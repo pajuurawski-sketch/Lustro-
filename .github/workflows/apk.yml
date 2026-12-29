@@ -1,0 +1,23 @@
+name: APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: unzip -q LustroAndroid.zip
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.9'
+          cache-provider: basic
+      - run: gradle assembleDebug --stacktrace
+        working-directory: LustroAndroid
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Lustro-apk
+          path: LustroAndroid/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
